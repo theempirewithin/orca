@@ -45,7 +45,8 @@ export type BotTurnGiven = BotTurnSkills & {
   orcaRules: BotTurnRules
 }
 
-/** What a launch gave its agent: the files when `delivered`, and nothing yet of memory/ or turns. */
+/** What a launch gave its agent: the files when `delivered`, memory/ as the session's agent last saw
+ *  it (so a topic edited while it was stopped is told), and nothing yet of turns. */
 export function launchedBotTurnGiven(launch: {
   botId: string
   folder: string
@@ -68,7 +69,7 @@ export function launchedBotTurnGiven(launch: {
       soul: prior?.soul ?? prior?.lastHad.soul ?? null,
       memory: prior?.memory ?? prior?.lastHad.memory ?? null
     },
-    topics: null,
+    topics: prior?.topics ?? null,
     topicsAtStart: null,
     recentChats: null,
     memoryRecord: launch.memoryRecord,
