@@ -60,13 +60,28 @@ export const ChatArchiveSection = React.memo(function ChatArchiveSection() {
     }
   }, [])
 
-  // A chat closed while the list is open must show up in it.
   useEffect(() => {
     if (expanded) {
-      setAsk(asksBeforeClosingChat())
       void load()
     }
-  }, [expanded, openKey, load])
+  }, [expanded, load])
+
+  // Closed chats are filtered in below; only one the scan has not seen yet needs a new scan.
+  const previousOpenKey = useRef('')
+  useEffect(() => {
+    const before = previousOpenKey.current.split('\n').filter(Boolean)
+    previousOpenKey.current = openKey
+    if (!expanded) {
+      return
+    }
+    // The close dialog's "Don't ask again" can change this while the list is open.
+    setAsk(asksBeforeClosingChat())
+    const open = new Set(openKey.split('\n'))
+    const known = new Set(sessions?.map((row) => row.structuredSession?.sessionId))
+    if (sessions && before.some((id) => !open.has(id) && !known.has(id))) {
+      void load()
+    }
+  }, [expanded, openKey, sessions, load])
 
   const other = t('tew.chatArchive.otherProject', 'Other')
   const groups = useMemo(

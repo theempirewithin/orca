@@ -37,6 +37,10 @@ function Publish-Build($name) {
 }
 
 try {
+    # An earlier run may have been cut off (shutdown) in the middle of a rebase.
+    if ((Test-Path (Join-Path $Repo '.git\rebase-merge')) -or (Test-Path (Join-Path $Repo '.git\rebase-apply'))) {
+        Invoke-Git rebase --abort | Out-Null
+    }
     $base = Invoke-Git config tew.base
     $head = Get-AppCommit
 
@@ -80,6 +84,8 @@ try {
             Show-Problem 'Orca-Update nicht übernommen' "Deine Änderungen passen nicht mehr zu $latest.`n`nDu arbeitest mit der bisherigen Version weiter. Sag Claude: `"Löse das Orca-Update`".`n`nDetails: $Log"
             exit 1
         }
+        # Recorded at once: if the build is cut off, the next start only rebuilds.
+        Invoke-Git config tew.base $latest | Out-Null
     }
 
     $note = if ($isNewRelease) { "Version $latest" } else { 'Deine neuen Änderungen' }
@@ -91,14 +97,16 @@ try {
     & cmd.exe /c "`"$(Join-Path $Repo 'tew\build.cmd')`" > `"$(Join-Path $Apps 'build.log')`" 2>&1"
 
     if ($LASTEXITCODE -ne 0) {
-        if ($isNewRelease) { Invoke-Git reset --keep $before | Out-Null }
+        if ($isNewRelease) {
+            Invoke-Git reset --keep $before | Out-Null
+            Invoke-Git config tew.base $base | Out-Null
+        }
         Set-Content $failedFile $attempt
         Write-Log 'Build failed'
         Show-Problem 'Orca-Update fehlgeschlagen' "$note ließ sich nicht bauen.`n`nDu arbeitest mit der bisherigen Version weiter. Sag Claude: `"Löse das Orca-Update`".`n`nDetails: $Apps\build.log"
         exit 1
     }
 
-    if ($isNewRelease) { Invoke-Git config tew.base $latest | Out-Null }
     $head = Get-AppCommit
     Publish-Build "$latest-$head"
     Remove-Item $failedFile -ErrorAction SilentlyContinue

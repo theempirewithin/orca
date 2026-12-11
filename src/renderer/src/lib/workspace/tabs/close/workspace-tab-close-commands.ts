@@ -44,7 +44,12 @@ export function createWorkspaceTabCloseCommands({
   /** `whenEmptied` is captured by the caller when the close is requested, before any prompt. */
   const closeItem = (
     itemId: string,
-    opts?: { whenEmptied?: () => void; skipRunningProcessConfirm?: boolean }
+    opts?: {
+      whenEmptied?: () => void
+      skipRunningProcessConfirm?: boolean
+      /** Closing a whole split pane must not ask once per chat. */
+      skipArchivePrompt?: boolean
+    }
   ) => {
     const item = groupTabs.find((candidate) => candidate.id === itemId)
     if (!item) {
@@ -52,6 +57,8 @@ export function createWorkspaceTabCloseCommands({
     }
     const whenEmptied = opts?.whenEmptied ?? null
     if (item.contentType === 'agent-session') {
+      const askToArchive = (proceed: () => void, cancel?: () => void) =>
+        opts?.skipArchivePrompt ? proceed() : askBeforeArchivingChat(proceed, cancel)
       const close = () => {
         const state = useAppStore.getState()
         // Checked when the close runs, not only when it was asked for: a hostless Home locks once this
@@ -84,7 +91,7 @@ export function createWorkspaceTabCloseCommands({
                 }
               }
               if (!busy) {
-                return askBeforeArchivingChat(confirmed, resolve)
+                return askToArchive(confirmed, resolve)
               }
               useRunningTerminalCloseConfirmStore.getState().requestRunningTerminalCloseConfirm({
                 // Consent belongs to this attempt; a reused tab ID must not inherit its dialog.
@@ -99,7 +106,7 @@ export function createWorkspaceTabCloseCommands({
         // Bulk and already confirmed closes are not asked again.
         close()
       } else {
-        askBeforeArchivingChat(close)
+        askToArchive(close)
       }
       return
     }

@@ -227,7 +227,11 @@ export function dispatchWorkspaceTabCommand(command: WorkspaceTabCommand): boole
         ? undefined
         : captureWorkspaceEmptiedReaction(target.worktreeId)
     const close = () =>
-      commands.closeItem(tab.id, { whenEmptied, skipRunningProcessConfirm: command.bulk })
+      commands.closeItem(tab.id, {
+        whenEmptied,
+        skipRunningProcessConfirm: command.bulk,
+        skipArchivePrompt: command.skipEmptyCheck
+      })
     if (tab.contentType === 'terminal' || command.bulk) {
       close()
     } else {
