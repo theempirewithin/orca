@@ -1,3 +1,4 @@
+import { TEW_FORK_BUILD } from '../tew-fork-build'
 import { app } from 'electron'
 import { isMacInstallRequested } from '../mac-install/updater-mac-install'
 import { withUpdaterSpan } from '../../observability/instrumentation'
@@ -82,7 +83,7 @@ export abstract class UpdaterScheduling extends UpdaterCheckFailure {
     ) {
       return false
     }
-    if (!app.isPackaged) {
+    if (!app.isPackaged || TEW_FORK_BUILD) {
       this.sendStatus({ state: 'not-available' })
       return false
     }
