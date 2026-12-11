@@ -1,3 +1,4 @@
+import { ChatArchiveSection } from './chat-archive/ChatArchiveSection'
 import React, { useEffect, useMemo } from 'react'
 import {
   DndContext,
@@ -343,6 +344,7 @@ function Sidebar({
 
               {/* mt-auto keeps the toolbar at the bottom when both sections are folded and nothing grows. */}
               <div className="relative mt-auto shrink-0">
+                <ChatArchiveSection />
                 <SetupScriptPromptCard />
 
                 <SidebarToolbar

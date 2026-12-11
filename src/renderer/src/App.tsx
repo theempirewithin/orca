@@ -1,3 +1,4 @@
+import { ArchivePromptBridge } from './components/sidebar/chat-archive/ArchivePromptBridge'
 import { PluginUpdateReviewHost } from './components/plugins/dialogs/PluginUpdateReviewHost'
 import { useCallback, useEffect, useLayoutEffect } from 'react'
 import { createPortal } from 'react-dom'
@@ -138,6 +139,7 @@ function App(): React.JSX.Element {
           <>
             <ConfirmationDialogProvider>
               <BrowserPagePrompts />
+              <ArchivePromptBridge />
               <AddToChatPointMenuHost />
               <LinkRoutingPreferenceDialogProvider>
                 <AppBackgroundServices />

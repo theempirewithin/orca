@@ -1,3 +1,4 @@
+import { askBeforeArchivingChat } from '@/components/sidebar/chat-archive/archive-prompt'
 import { editorContentIsReferenced } from '@/store/slices/editor/tabs/workspace-editor-files'
 import { createNonSecureContextUuid as createBrowserUuid } from '../../../../../../shared/identifiers/non-secure-context-uuid'
 import type { Tab } from '../../../../../../shared/workspace-layout/tab-groups/tab-types'
@@ -83,7 +84,7 @@ export function createWorkspaceTabCloseCommands({
                 }
               }
               if (!busy) {
-                return confirmed()
+                return askBeforeArchivingChat(confirmed, resolve)
               }
               useRunningTerminalCloseConfirmStore.getState().requestRunningTerminalCloseConfirm({
                 // Consent belongs to this attempt; a reused tab ID must not inherit its dialog.
@@ -94,8 +95,11 @@ export function createWorkspaceTabCloseCommands({
               })
             })
         )
-      } else {
+      } else if (opts?.skipRunningProcessConfirm) {
+        // Bulk and already confirmed closes are not asked again.
         close()
+      } else {
+        askBeforeArchivingChat(close)
       }
       return
     }
